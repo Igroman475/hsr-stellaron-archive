@@ -947,7 +947,7 @@ const DB = {
       ["[Мортенакс] Активация Следа", "«Шаг за шагом каждая обида будет предана покою».", "audio/VO_Archive_Mortenax_Blade_Trace_Activation.ogg"],
       ["[Мортенакс] В отряде с Первопроходцем", "«Сколько же времени прошло с нашей последней встречи?»", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_(Trailblazer).ogg"],
       ["[Мортенакс] В отряде с Эшвейлом", "«Ла-Манча... Я никогда не забывал услугу, которую ты мне однажды оказал».", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_Ashveil.ogg"],
-           ["[Мортенакс] В отряде с Дань Хэном (Пожиратель Луны)", "«Долги Пожирателя Луны... давай посмотрим, как далеко ты зашёл».", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_Dan_Heng_•_Imbibitor_Lunae.ogg"],
+      ["[Мортенакс] В отряде с Дань Хэном (Пожиратель Луны)", "«Долги Пожирателя Луны... давай посмотрим, как далеко ты зашёл».", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_Dan_Heng_•_Imbibitor_Lunae.ogg"],
       ["[Мортенакс] В отряде со Светлячком", "«Перерождению не нужно ждать, пока финал будет переписан».", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_Firefly.ogg"],
       ["[Мортенакс] В отряде с Цзин Юанем", "«Проследи, чтобы твой „Звёздный звездопад“ не потерял остроту».", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_Jing_Yuan.ogg"],
       ["[Мортенакс] В отряде с Цзинлю", "«Я способен вынести боль тысячи закалок... ты сыграла в этом свою роль».", "audio/VO_Archive_Mortenax_Blade_Added_to_Team_With_Jingliu.ogg"],
@@ -1701,6 +1701,17 @@ function fx(k) {
 }
 
 /* === 6. СИСТЕМА ДОСТИЖЕНИЙ (33 ШТ. // НОВОЕ ХРАНИЛИЩЕ hsr_ach_v3) === */
+const STORAGE_KEY = 'hsr_ach_v3';
+const savedAch = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+const unlocked = new Set(savedAch);
+const visitedChars = new Set(['kafka']);
+const achQueue = [];
+let achBusy = false;
+
+const achBtn = document.getElementById('ach-btn');
+const achPop = document.getElementById('ach-popup');
+const achModal = document.getElementById('ach-modal');
+
 const ACH_LIST = [
   // 6 секретных кодов (описание скрыто)
   { id:'code_faction', title:'Нулевая точка',           desc:'Хм, я не помню как открыть это достижение.' },
@@ -1747,17 +1758,6 @@ const ACH_LIST = [
   { id:'prank_title',  title:'Подмена имени досье',     desc:'Столкнуться с изменением имени досье.' },
   { id:'prank_dodge',  title:'Неуловимый интерфейс',    desc:'Столкнуться со сбегающей кнопкой.' }
 ];
-
-const STORAGE_KEY = 'hsr_ach_v3';
-const savedAch = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-const unlocked = new Set(savedAch);
-const visitedChars = new Set(['kafka']);
-const achQueue = [];
-let achBusy = false;
-
-const achBtn = document.getElementById('ach-btn');
-const achPop = document.getElementById('ach-popup');
-const achModal = document.getElementById('ach-modal');
 
 function updateAchBtn() {
   achBtn.textContent = `🏆 ДОСТИЖЕНИЯ: ${unlocked.size} / ${ACH_LIST.length}`;
