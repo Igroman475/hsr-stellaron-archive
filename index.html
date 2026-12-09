@@ -426,47 +426,7 @@ body.eco-mode, body.eco-mode * { cursor: auto !important; }
   #ach-popup { min-width: 280px; width: 92%; padding: 10px 14px; }
   .h-node { height: 68px; font-size: 1.15rem; }
 }
-  /* анимация пламени кода светлячка */
-  @keyframes samFlamePulse {
-  0%, 100% {
-    box-shadow: inset 0 0 45px 12px rgba(16, 185, 129, 0.75),
-                inset 0 0 110px 30px rgba(45, 212, 191, 0.45);
-  }
-  50% {
-    box-shadow: inset 0 0 75px 22px rgba(52, 211, 153, 0.95),
-                inset 0 0 160px 48px rgba(20, 184, 166, 0.65);
-  }
-}
-.sam-fire-border {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9998;
-  animation: samFlamePulse 1.6s ease-in-out infinite;
-  transition: opacity 0.8s ease;
-}
-@keyframes samFlyAway {
-  0% {
-    transform: perspective(900px) rotate(0deg) scale(1);
-    opacity: 1;
-    filter: brightness(1);
-  }
-  25% {
-    transform: perspective(900px) rotate(180deg) scale(0.82);
-    opacity: 1;
-    filter: brightness(1.4) drop-shadow(0 0 25px #10b981);
-  }
-  100% {
-    transform: perspective(900px) rotate(1080deg) scale(0);
-    opacity: 0;
-    filter: brightness(2) drop-shadow(0 0 40px #2dd4bf);
-  }
-}
-.sam-fly-away {
-  animation: samFlyAway 3.4s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
-  pointer-events: none;
-}
-
+  
 /* Кастомный кибер-курсор под стилистику персонажа */
 @media (pointer: fine) {
   body, a, button, input, .scan-wrap, .spoiler, .h-node { cursor: none !important; }
@@ -2019,26 +1979,10 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-    else if (cmd === 'ember-26710') {
-    unlockAch('code_firefly');
-    window.fireflyCodeActive = true;
-    log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Объект покинул зону видимости.';
-    if (!document.getElementById('sam-fire-overlay')) {
-      const fire = document.createElement('div');
-      fire.id = 'sam-fire-overlay';
-      fire.className = 'sam-fire-border';
-      document.body.appendChild(fire);
-    }
-    if (currentHero === 'firefly') {
-      const app = document.getElementById('app');
-      if (app) {
-        app.classList.remove('sam-fly-away');
-        void app.offsetWidth;
-        app.classList.add('sam-fly-away');
-        setTimeout(() => {
-          if (currentHero === 'firefly' && window.fireflyCodeActive) app.style.visibility = 'hidden';
-        }, 3400);
-      }
+   else if (cmd === 'ember-26710') {
+  unlockAch('code_firefly');
+  log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован!';
+}
   // 5. КОД СЕРЕБРЯНОГО ВОЛКА (спрятан в SYS.ID углу карточки Волка)
   else if (cmd === 'zero-999') {
     unlockAch('code_sw');
