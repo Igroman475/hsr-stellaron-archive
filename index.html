@@ -1669,12 +1669,14 @@ function show(k, btn) {
   }
   if (!wasFirst && typeof triggerScreenBurst === 'function') triggerScreenBurst(k, 1);
   if (typeof initDualPortrait === 'function') initDualPortrait(k);
-  if (typeof unlocked !== 'undefined' && unlocked.has('code_elio')) {
-    document.querySelectorAll('.redacted').forEach(el => {
-      el.style.background = 'rgba(245, 158, 11, 0.25)';
-      el.style.color = '#fde68a';
-      el.style.borderColor = '#f59e0b';
-    });
+  if (window.elioCodeActive) {
+  const h1 = document.querySelector('h1');
+  if (h1) h1.textContent = 'СЦЕНАРИЙ ПЕРЕПИСАН // ДОСТУП ОТКРЫТ';
+  document.querySelectorAll('.redacted').forEach(el => {
+    el.style.background = 'rgba(245, 158, 11, 0.25)';
+    el.style.color = '#fde68a';
+    el.style.borderColor = '#f59e0b';
+   });
   }
 }
 
@@ -1990,6 +1992,7 @@ inp.addEventListener('keydown', e => {
   // 6. КОД ЭЛИО (спрятан в SVG-портрете Элио)
   else if (cmd === 'cat-script') {
     unlockAch('code_elio');
+    window.elioCodeActive = true;
     log.innerHTML = '🐈‍⬛ [КОД ПРИНЯТ] Цензура Терминуса снята!';
     const h1 = document.querySelector('h1');
     if (h1) h1.textContent = 'СЦЕНАРИЙ ПЕРЕПИСАН // ДОСТУП ОТКРЫТ';
