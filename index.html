@@ -1709,16 +1709,16 @@ function show(k, btn) {
   }
   if (!wasFirst && typeof triggerScreenBurst === 'function') triggerScreenBurst(k, 1);
   if (typeof initDualPortrait === 'function') initDualPortrait(k);
-  if (window.elioCodeActive) {
-  const h1 = document.querySelector('h1');
-  if (h1) h1.textContent = 'СЦЕНАРИЙ ПЕРЕПИСАН // ДОСТУП ОТКРЫТ';
-  document.querySelectorAll('.redacted').forEach(el => {
-    el.style.background = 'rgba(245, 158, 11, 0.25)';
-    el.style.color = '#fde68a';
-    el.style.borderColor = '#f59e0b';
-   });
+    if (window.elioCodeActive) {
+    const h1 = document.querySelector('h1');
+    if (h1) h1.textContent = 'СЦЕНАРИЙ ПЕРЕПИСАН // ДОСТУП ОТКРЫТ';
+    document.querySelectorAll('.redacted').forEach(el => {
+      el.style.background = 'rgba(245, 158, 11, 0.25)';
+      el.style.color = '#fde68a';
+      el.style.borderColor = '#f59e0b';
+    });
   }
-        const appEl = document.getElementById('app');
+  const appEl = document.getElementById('app');
   const fireEl = document.getElementById('sam-fire-overlay');
   if (appEl) {
     appEl.classList.remove('sam-fly-away');
@@ -1729,9 +1729,8 @@ function show(k, btn) {
       appEl.style.visibility = 'visible';
       if (fireEl) fireEl.style.opacity = '0';
     }
-  } 
-} 
-  
+  }
+}
 /* === 5. УЛЬТИМЕЙТ И НАВЫК ПЕРСОНАЖА === */
 let fxTimer = null;
 let ultTimer = null;
