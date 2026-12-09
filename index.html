@@ -1554,7 +1554,7 @@ function switchSub(tab, btn) {
     p.style.display = (tab === 'all' || p.dataset.pane === tab) ? 'block' : 'none';
   });
   if (tab === 'lore') unlockAch('lore_' + currentHero);
-  if (tab === 'build') unlockAch('build_' + currentHero);
+  if (tab === 'build' || (currentHero === 'elio' && tab === 'inc')) unlockAch('build_' + currentHero);
 }
 
 let isFirstLoad = true;
@@ -2475,7 +2475,7 @@ function playVoice(src, btn) {
   btn.textContent = '⏸ Пауза';
   if (!listenedVoices[currentHero]) listenedVoices[currentHero] = new Set();
   listenedVoices[currentHero].add(src);
-  const totalVoices = (DB[currentHero]?.voices || []).filter(v => Array.isArray(v) && v.length >= 3 && v[2]).length;
+  const totalVoices = new Set((DB[currentHero]?.voices || []).filter(v => Array.isArray(v) && v.length >= 3 && v[2]).map(v => v[2])).size;
   if (totalVoices > 0 && listenedVoices[currentHero].size >= totalVoices) {
     unlockAch('voice_' + currentHero);
   }
