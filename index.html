@@ -2454,7 +2454,6 @@ document.addEventListener('mousedown', e => {
 /* === АУДИОПЛЕЕР ГОЛОСОВЫХ РЕПЛИК === */
 let currentVoAudio = null;
 let currentVoBtn = null;
-const listenedVoices = {};
 
 function playVoice(src, btn) {
   if (currentVoAudio && currentVoBtn === btn && !currentVoAudio.paused) {
