@@ -2017,10 +2017,28 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-   else if (cmd === 'ember-26710') {
-  unlockAch('code_firefly');
-  log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован!';
-}
+     else if (cmd === 'ember-26710') {
+    unlockAch('code_firefly');
+    window.fireflyCodeActive = true;
+    log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Объект покинул зону видимости.';
+    if (!document.getElementById('sam-fire-overlay')) {
+      const fire = document.createElement('div');
+      fire.id = 'sam-fire-overlay';
+      fire.className = 'sam-fire-border';
+      document.body.appendChild(fire);
+    }
+    if (currentHero === 'firefly') {
+      const app = document.getElementById('app');
+      if (app) {
+        app.classList.remove('sam-fly-away');
+        void app.offsetWidth;
+        app.classList.add('sam-fly-away');
+        setTimeout(() => {
+          if (currentHero === 'firefly' && window.fireflyCodeActive) app.style.visibility = 'hidden';
+        }, 3400);
+      }
+    }
+  }
   // 5. КОД СЕРЕБРЯНОГО ВОЛКА (спрятан в SYS.ID углу карточки Волка)
   else if (cmd === 'zero-999') {
     unlockAch('code_sw');
