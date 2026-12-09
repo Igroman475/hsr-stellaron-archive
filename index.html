@@ -1669,7 +1669,15 @@ function show(k, btn) {
   }
   if (!wasFirst && typeof triggerScreenBurst === 'function') triggerScreenBurst(k, 1);
   if (typeof initDualPortrait === 'function') initDualPortrait(k);
+  if (typeof unlocked !== 'undefined' && unlocked.has('code_elio')) {
+    document.querySelectorAll('.redacted').forEach(el => {
+      el.style.background = 'rgba(245, 158, 11, 0.25)';
+      el.style.color = '#fde68a';
+      el.style.borderColor = '#f59e0b';
+    });
+  }
 }
+
 /* === 5. УЛЬТИМЕЙТ И НАВЫК ПЕРСОНАЖА === */
 let fxTimer = null;
 let ultTimer = null;
