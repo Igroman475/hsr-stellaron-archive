@@ -1550,9 +1550,11 @@ function switchSub(tab, btn) {
   beep(520, 0.05);
   document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  document.querySelectorAll('.sub-pane').forEach(p => {
+   document.querySelectorAll('.sub-pane').forEach(p => {
     p.style.display = (tab === 'all' || p.dataset.pane === tab) ? 'block' : 'none';
   });
+  if (tab === 'lore') unlockAch('lore_' + currentHero);
+  if (tab === 'build') unlockAch('build_' + currentHero);
 }
 
 let isFirstLoad = true;
@@ -1693,11 +1695,13 @@ function fx(k) {
   clearTimeout(ultTimer);
   ultTimer = setTimeout(() => { ult.classList.remove('active'); }, 1800);
 
-  if (k === 'kafka') unlockAch('kafka_ult');
-  if (k === 'blade') unlockAch('blade_ult');
-  if (k === 'firefly') unlockAch('fire_ult');
-  if (k === 'sw') unlockAch('sw_ult');
-  if (k === 'elio') unlockAch('elio_ult');
+  if (k === 'faction') unlockAch('ult_faction');
+  if (k === 'kafka') unlockAch('ult_kafka');
+  if (k === 'blade') unlockAch('ult_blade');
+  if (k === 'firefly') unlockAch('ult_firefly');
+  if (k === 'sw') unlockAch('ult_sw');
+  if (k === 'elio') unlockAch('ult_elio');
+
 }
 
 /* === 6. СИСТЕМА ДОСТИЖЕНИЙ (33 ШТ. // НОВОЕ ХРАНИЛИЩЕ hsr_ach_v3) === */
@@ -2450,6 +2454,7 @@ document.addEventListener('mousedown', e => {
 /* === АУДИОПЛЕЕР ГОЛОСОВЫХ РЕПЛИК === */
 let currentVoAudio = null;
 let currentVoBtn = null;
+const listenedVoices = {};
 
 function playVoice(src, btn) {
   if (currentVoAudio && currentVoBtn === btn && !currentVoAudio.paused) {
@@ -2469,6 +2474,13 @@ function playVoice(src, btn) {
   currentVoAudio = audio;
   currentVoBtn = btn;
   btn.textContent = '⏸ Пауза';
+  if (!listenedVoices[currentHero]) listenedVoices[currentHero] = new Set();
+  listenedVoices[currentHero].add(src);
+  const totalVoices = (DB[currentHero]?.voices || []).filter(v => Array.isArray(v) && v.length >= 3 && v[2]).length;
+  if (totalVoices > 0 && listenedVoices[currentHero].size >= totalVoices) {
+    unlockAch('voice_' + currentHero);
+  }
+
   btn.classList.add('playing');
 
   audio.play().catch(() => {
