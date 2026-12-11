@@ -116,7 +116,7 @@ body.sam-heat-distortion canvas:not(#sam-fire-overlay) {
   pointer-events: none;
   z-index: 9998;
   transition: opacity 0.8s ease;
-  mix-blend-mode: screen;
+  filter: url(#sam-cel-fire) drop-shadow(0 0 18px rgba(16, 185, 129, 0.85));
 }
 @keyframes samFlyAway {
   0% { transform: perspective(1000px) rotate(0deg) scale(1); opacity: 1; }
@@ -2018,7 +2018,7 @@ inp.addEventListener('keydown', e => {
     else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
     window.fireflyCodeActive = true;
-    window.samFireBoost = 1.65;
+    window.samFireBoost = 1.45;
     log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Температура ядра критическая.';
     const activeTab = document.querySelector('.tab.active, button.active');
     const isFirefly = activeTab && (activeTab.textContent.toLowerCase().includes('светлячок') || (activeTab.getAttribute('onclick') || '').includes('firefly'));
@@ -2031,12 +2031,23 @@ inp.addEventListener('keydown', e => {
       const svg = document.createElementNS(ns, 'svg');
       svg.id = 'sam-heat-svg';
       svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none';
-      svg.innerHTML = '<defs><filter id="sam-heat-wave">' +
+      svg.innerHTML = '<defs>' +
+        '<filter id="sam-heat-wave">' +
         '<feTurbulence type="fractalNoise" baseFrequency="0.015 0.042" numOctaves="2" seed="5" result="n">' +
         '<animate attributeName="baseFrequency" dur="2s" values="0.015 0.042;0.025 0.068;0.015 0.042" repeatCount="indefinite"/>' +
         '</feTurbulence>' +
         '<feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>' +
-        '</filter></defs>';
+        '</filter>' +
+        '<filter id="sam-cel-fire" color-interpolation-filters="sRGB">' +
+        '<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur"/>' +
+        '<feComponentTransfer in="blur" result="poster">' +
+        '<feFuncR type="discrete" tableValues="0 0.02 0.06 0.20 0.88"/>' +
+        '<feFuncG type="discrete" tableValues="0 0.45 0.72 0.90 0.99"/>' +
+        '<feFuncB type="discrete" tableValues="0 0.34 0.55 0.75 0.94"/>' +
+        '<feFuncA type="discrete" tableValues="0 1 1 1 1"/>' +
+        '</feComponentTransfer>' +
+        '</filter>' +
+        '</defs>';
       document.body.appendChild(svg);
     }
     if (!document.getElementById('sam-fire-overlay')) {
@@ -2047,84 +2058,56 @@ inp.addEventListener('keydown', e => {
       const resizeCvs = () => { cvs.width = window.innerWidth; cvs.height = window.innerHeight; };
       resizeCvs();
       window.addEventListener('resize', resizeCvs);
-      const flames = [];
-      const sparks = [];
-      const spawnFlame = (boost) => {
+      const blobs = [];
+      let t = 0;
+      const spawnBlob = (boost) => {
         const edge = Math.floor(Math.random() * 4);
         const W = cvs.width, H = cvs.height;
-        let x, y, vx, vy, ang;
-        const spd = (3.8 + Math.random() * 4.5) * boost;
-        if (edge === 0) { x = Math.random() * W; y = H + 5; vx = (Math.random() - 0.5) * 1.4; vy = -spd; ang = 0; }
-        else if (edge === 1) { x = Math.random() * W; y = -5; vx = (Math.random() - 0.5) * 1.4; vy = spd * 0.85; ang = Math.PI; }
-        else if (edge === 2) { x = -5; y = Math.random() * H; vx = spd * 0.85; vy = -(1 + Math.random() * 2); ang = Math.PI / 2; }
-        else { x = W + 5; y = Math.random() * H; vx = -spd * 0.85; vy = -(1 + Math.random() * 2); ang = -Math.PI / 2; }
-        flames.push({ x, y, vx, vy, ang, r: (22 + Math.random() * 26) * (0.85 + boost * 0.25), life: 1, decay: 0.018 + Math.random() * 0.014 });
-        if (Math.random() < 0.35) {
-          sparks.push({ x, y, vx: vx * 1.6 + (Math.random() - 0.5) * 3, vy: vy * 1.6 - Math.random() * 2, s: 1.5 + Math.random() * 2.5, life: 1 });
-        }
-      };
-      const drawDrop = (x, y, r, ang, color) => {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(ang);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 1.8);
-        ctx.bezierCurveTo(r * 0.85, -r * 0.4, r * 0.75, r * 0.8, 0, r);
-        ctx.bezierCurveTo(-r * 0.75, r * 0.8, -r * 0.85, -r * 0.4, 0, -r * 1.8);
-        ctx.fill();
-        ctx.restore();
+        let x, y, vx, vy;
+        const spd = (3.2 + Math.random() * 3.8) * boost;
+        const swirl = (Math.random() - 0.5) * 3.2;
+        if (edge === 0) { x = Math.random() * W; y = H + 15; vx = swirl; vy = -spd; }
+        else if (edge === 1) { x = Math.random() * W; y = -15; vx = swirl; vy = spd * 0.85; }
+        else if (edge === 2) { x = -15; y = Math.random() * H; vx = spd * 0.85; vy = -Math.abs(swirl) - 1; }
+        else { x = W + 15; y = Math.random() * H; vx = -spd * 0.85; vy = -Math.abs(swirl) - 1; }
+        blobs.push({ x, y, vx, vy, phase: Math.random() * 6.28, freq: 0.08 + Math.random() * 0.07, amp: 1.5 + Math.random() * 2.5, r: (34 + Math.random() * 36) * (0.85 + boost * 0.2), life: 1, decay: 0.015 + Math.random() * 0.012 });
       };
       const renderFire = () => {
         if (cvs.style.opacity !== '0') {
           const W = cvs.width, H = cvs.height;
+          t += 0.06;
           ctx.clearRect(0, 0, W, H);
           const b = window.samFireBoost || 1;
-          if (window.samFireBoost > 1) window.samFireBoost = Math.max(1, window.samFireBoost - 0.004);
-          const pad = 42 * b;
-          const gBot = ctx.createLinearGradient(0, H, 0, H - pad * 1.5);
-          gBot.addColorStop(0, 'rgba(52, 211, 153, 0.85)');
-          gBot.addColorStop(0.45, 'rgba(16, 185, 129, 0.45)');
-          gBot.addColorStop(1, 'rgba(4, 120, 87, 0)');
-          ctx.fillStyle = gBot;
-          ctx.fillRect(0, H - pad * 1.5, W, pad * 1.5);
-          const gTop = ctx.createLinearGradient(0, 0, 0, pad * 1.2);
-          gTop.addColorStop(0, 'rgba(52, 211, 153, 0.75)');
-          gTop.addColorStop(1, 'rgba(4, 120, 87, 0)');
-          ctx.fillStyle = gTop;
-          ctx.fillRect(0, 0, W, pad * 1.2);
-          const gLeft = ctx.createLinearGradient(0, 0, pad * 1.2, 0);
-          gLeft.addColorStop(0, 'rgba(52, 211, 153, 0.75)');
-          gLeft.addColorStop(1, 'rgba(4, 120, 87, 0)');
-          ctx.fillStyle = gLeft;
-          ctx.fillRect(0, 0, pad * 1.2, H);
-          const gRight = ctx.createLinearGradient(W, 0, W - pad * 1.2, 0);
-          gRight.addColorStop(0, 'rgba(52, 211, 153, 0.75)');
-          gRight.addColorStop(1, 'rgba(4, 120, 87, 0)');
-          ctx.fillStyle = gRight;
-          ctx.fillRect(W - pad * 1.2, 0, pad * 1.2, H);
-          const count = Math.round(22 * b);
-          for (let i = 0; i < count; i++) spawnFlame(b);
-          for (let i = flames.length - 1; i >= 0; i--) {
-            const p = flames[i];
-            p.x += p.vx + Math.sin(p.life * 12) * 1.1;
-            p.y += p.vy;
+          if (window.samFireBoost > 1) window.samFireBoost = Math.max(1, window.samFireBoost - 0.0035);
+          const rim = 36 * b;
+          const drawRim = (x, y, w, h, gx1, gy1, gx2, gy2) => {
+            const g = ctx.createLinearGradient(gx1, gy1, gx2, gy2);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+          };
+          drawRim(0, H - rim * 1.4, W, rim * 1.4, 0, H, 0, H - rim * 1.4);
+          drawRim(0, 0, W, rim * 1.1, 0, 0, 0, rim * 1.1);
+          drawRim(0, 0, rim * 1.1, H, 0, 0, rim * 1.1, 0);
+          drawRim(W - rim * 1.1, 0, rim * 1.1, H, W, 0, W - rim * 1.1, 0);
+          for (let i = 0; i < Math.round(24 * b); i++) spawnBlob(b);
+          for (let i = blobs.length - 1; i >= 0; i--) {
+            const p = blobs[i];
+            p.phase += p.freq;
+            p.x += p.vx + Math.sin(p.phase + t) * p.amp;
+            p.y += p.vy + Math.cos(p.phase) * 0.6;
             p.life -= p.decay;
-            const curR = p.r * p.life;
-            if (p.life <= 0 || curR < 1.5) { flames.splice(i, 1); continue; }
-            drawDrop(p.x, p.y, curR, p.ang, 'rgba(5, 150, 105, ' + (p.life * 0.7) + ')');
-            drawDrop(p.x, p.y, curR * 0.68, p.ang, 'rgba(52, 211, 153, ' + (p.life * 0.85) + ')');
-            if (p.life > 0.45) drawDrop(p.x, p.y, curR * 0.36, p.ang, 'rgba(236, 253, 245, ' + p.life + ')');
-          }
-          for (let i = sparks.length - 1; i >= 0; i--) {
-            const s = sparks[i];
-            s.x += s.vx + Math.sin(s.life * 15) * 0.8;
-            s.y += s.vy;
-            s.life -= 0.022;
-            if (s.life <= 0) { sparks.splice(i, 1); continue; }
-            ctx.fillStyle = 'rgba(209, 250, 229, ' + s.life + ')';
+            const curR = p.r * Math.pow(p.life, 0.75);
+            if (p.life <= 0 || curR < 2) { blobs.splice(i, 1); continue; }
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, curR);
+            g.addColorStop(0, 'rgba(255,255,255,' + (p.life * 0.95) + ')');
+            g.addColorStop(0.6, 'rgba(255,255,255,' + (p.life * 0.45) + ')');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.s * s.life, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, curR, 0, Math.PI * 2);
             ctx.fill();
           }
         }
