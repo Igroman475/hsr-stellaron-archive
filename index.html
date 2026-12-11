@@ -1735,7 +1735,7 @@ function show(k, btn) {
   }
   if (!wasFirst && typeof triggerScreenBurst === 'function') triggerScreenBurst(k, 1);
   if (typeof initDualPortrait === 'function') initDualPortrait(k);
-    if (window.elioCodeActive) {
+  if (window.elioCodeActive) {
     const h1 = document.querySelector('h1');
     if (h1) h1.textContent = 'СЦЕНАРИЙ ПЕРЕПИСАН // ДОСТУП ОТКРЫТ';
     document.querySelectorAll('.redacted').forEach(el => {
@@ -1743,6 +1743,20 @@ function show(k, btn) {
       el.style.color = '#fde68a';
       el.style.borderColor = '#f59e0b';
     });
+  }
+  const appEl = document.getElementById('app');
+  const fireEl = document.getElementById('sam-fire-overlay');
+  if (appEl) {
+    appEl.classList.remove('sam-fly-away');
+    if (k === 'firefly' && window.fireflyCodeActive) {
+      appEl.style.visibility = 'hidden';
+      if (fireEl) fireEl.style.opacity = '1';
+      document.body.classList.add('sam-heat-distortion');
+    } else {
+      appEl.style.visibility = 'visible';
+      if (fireEl) fireEl.style.opacity = '0';
+      document.body.classList.remove('sam-heat-distortion');
+    }
   }
 }
 
@@ -2032,12 +2046,18 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-      else if (cmd === 'ember-26710') {
+       else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
     window.fireflyCodeActive = true;
     log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован!';
+    const activeTab = document.querySelector('.tab.active, button.active');
+    const isFirefly = activeTab && (activeTab.textContent.toLowerCase().includes('светлячок') || (activeTab.getAttribute('onclick') || '').includes('firefly'));
+    if (!isFirefly) {
+      log.innerHTML = '> [ОШИБКА ДОСТУПА] Активация протокола возможна только в досье Светлячка!';
+      return;
+    }
     if (!document.getElementById('sam-heat-svg')) {
-      const ns = 'http://w3.org' + '/2000/svg';
+      const ns = 'http://www.' + 'w3.org/2000/svg';
       const svg = document.createElementNS(ns, 'svg');
       svg.id = 'sam-heat-svg';
       svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none';
@@ -2073,17 +2093,17 @@ inp.addEventListener('keydown', e => {
       document.body.appendChild(fire);
     }
     document.body.classList.add('sam-heat-distortion');
-    if (currentHero === 'firefly') {
-      const app = document.getElementById('app');
-      if (app) {
-        app.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        app.classList.remove('sam-fly-away');
-        void app.offsetWidth;
-        app.classList.add('sam-fly-away');
-        setTimeout(() => {
-          if (currentHero === 'firefly' && window.fireflyCodeActive) app.style.visibility = 'hidden';
-        }, 15000);
-      }
+    const app = document.getElementById('app');
+    if (app) {
+      app.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      app.classList.remove('sam-fly-away');
+      void app.offsetWidth;
+      app.classList.add('sam-fly-away');
+      setTimeout(() => {
+        const cur = document.querySelector('.tab.active, button.active');
+        const stillFirefly = cur && (cur.textContent.toLowerCase().includes('светлячок') || (cur.getAttribute('onclick') || '').includes('firefly'));
+        if (stillFirefly && window.fireflyCodeActive) app.style.visibility = 'hidden';
+      }, 15000);
     }
   }
   // 5. КОД СЕРЕБРЯНОГО ВОЛКА (спрятан в SYS.ID углу карточки Волка)
