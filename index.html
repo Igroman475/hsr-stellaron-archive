@@ -1744,19 +1744,8 @@ function show(k, btn) {
       el.style.borderColor = '#f59e0b';
     });
   }
-  const appEl = document.getElementById('app');
-  const fireEl = document.getElementById('sam-fire-overlay');
-  if (appEl) {
-    appEl.classList.remove('sam-fly-away');
-       if (k === 'firefly' && window.fireflyCodeActive) {
-      appEl.style.visibility = 'hidden';
-      if (fireEl) fireEl.style.opacity = '1';
-      document.body.classList.add('sam-heat-distortion');
-    } else {
-      appEl.style.visibility = 'visible';
-      if (fireEl) fireEl.style.opacity = '0';
-      document.body.classList.remove('sam-heat-distortion');
-    }
+}
+
 /* === 5. УЛЬТИМЕЙТ И НАВЫК ПЕРСОНАЖА === */
 let fxTimer = null;
 let ultTimer = null;
