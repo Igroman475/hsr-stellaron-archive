@@ -96,10 +96,13 @@ header,main,#term-box,footer{position:relative;z-index:2}
 .tr-elio{animation:fxElio .65s ease;background:radial-gradient(circle,rgba(234,179,8,.6) 0%,#000 85%)}
 @keyframes fxElio{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 
-/* Аниме-огонь по 4 сторонам, марево жара и 15-секундный улёт Светлячка */
-body.sam-heat-distortion > *:not(#sam-fire-overlay):not(canvas):not(svg):not(script),
-body.sam-heat-distortion canvas:not(#sam-fire-overlay) {
-  filter: url(#sam-heat-wave);
+/* Аниме-огонь по 4 сторонам, лёгкое марево жара и 15-секундный улёт Светлячка */
+@keyframes samHeatShimmer {
+  0%, 100% { filter: brightness(1.04) contrast(1.03); }
+  50% { filter: brightness(1.14) contrast(1.08) drop-shadow(0 0 8px rgba(16, 185, 129, 0.25)); }
+}
+body.sam-heat-distortion > *:not(#sam-fire-overlay):not(canvas):not(svg):not(script) {
+  animation: samHeatShimmer 1.8s ease-in-out infinite;
 }
 #sam-fire-overlay {
   position: fixed;
@@ -2007,10 +2010,10 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-    else if (cmd === 'ember-26710') {
+     else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
     window.fireflyCodeActive = true;
-    window.samFireBoost = 1.35;
+    window.samFireBoost = 1.45;
     log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Температура ядра критическая.';
     const activeTab = document.querySelector('.tab.active, button.active');
     const isFirefly = activeTab && (activeTab.textContent.toLowerCase().includes('светлячок') || (activeTab.getAttribute('onclick') || '').includes('firefly'));
@@ -2018,25 +2021,16 @@ inp.addEventListener('keydown', e => {
       log.innerHTML = '> [ОШИБКА ДОСТУПА] Активация протокола возможна только в досье Светлячка!';
       return;
     }
-    if (!document.getElementById('sam-heat-svg')) {
-      const ns = 'http://www.' + 'w3.org/2000/svg';
-      const svg = document.createElementNS(ns, 'svg');
-      svg.id = 'sam-heat-svg';
-      svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none';
-      svg.innerHTML = '<defs><filter id="sam-heat-wave">' +
-        '<feTurbulence type="fractalNoise" baseFrequency="0.015 0.042" numOctaves="2" seed="5" result="n">' +
-        '<animate attributeName="baseFrequency" dur="2s" values="0.015 0.042;0.025 0.068;0.015 0.042" repeatCount="indefinite"/>' +
-        '</feTurbulence>' +
-        '<feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>' +
-        '</filter></defs>';
-      document.body.appendChild(svg);
-    }
     if (!document.getElementById('sam-fire-overlay')) {
       const cvs = document.createElement('canvas');
       cvs.id = 'sam-fire-overlay';
       document.body.appendChild(cvs);
       const ctx = cvs.getContext('2d');
-      const resizeCvs = () => { cvs.width = window.innerWidth; cvs.height = window.innerHeight; };
+      const scale = 0.5;
+      const resizeCvs = () => {
+        cvs.width = Math.floor(window.innerWidth * scale);
+        cvs.height = Math.floor(window.innerHeight * scale);
+      };
       resizeCvs();
       window.addEventListener('resize', resizeCvs);
       const puffs = [];
@@ -2047,27 +2041,27 @@ inp.addEventListener('keydown', e => {
         const edge = Math.floor(Math.random() * 4);
         const W = cvs.width, H = cvs.height;
         let x, y, vx, vy;
-        const spd = (2.4 + Math.random() * 2.8) * boost;
-        const drift = (Math.random() - 0.5) * 3.5;
-        if (edge === 0) { x = Math.random() * W; y = H + 8; vx = drift; vy = -spd; }
-        else if (edge === 1) { x = Math.random() * W; y = -8; vx = drift; vy = spd * 0.8; }
-        else if (edge === 2) { x = -8; y = Math.random() * H; vx = spd * 0.8; vy = -Math.abs(drift) - 1; }
-        else { x = W + 8; y = Math.random() * H; vx = -spd * 0.8; vy = -Math.abs(drift) - 1; }
-        puffs.push({ x, y, vx, vy, r: (28 + Math.random() * 32) * (0.85 + boost * 0.15), phase: Math.random() * 6.28, life: 1, decay: 0.022 + Math.random() * 0.015 });
-        if (Math.random() < 0.7) {
-          holes.push({ x: x + vx * 3, y: y + vy * 3, vx: vx * 1.15, vy: vy * 1.15, r: (11 + Math.random() * 16) * boost, ang: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.14, life: 1, decay: 0.026 + Math.random() * 0.015 });
+        const spd = (1.6 + Math.random() * 2.1) * boost;
+        const drift = (Math.random() - 0.5) * 1.8;
+        if (edge === 0) { x = Math.random() * W; y = H + 5; vx = drift; vy = -spd; }
+        else if (edge === 1) { x = Math.random() * W; y = -5; vx = drift; vy = spd * 0.85; }
+        else if (edge === 2) { x = -5; y = Math.random() * H; vx = spd * 0.85; vy = -Math.abs(drift) - 0.6; }
+        else { x = W + 5; y = Math.random() * H; vx = -spd * 0.85; vy = -Math.abs(drift) - 0.6; }
+        puffs.push({ x, y, vx, vy, r: (22 + Math.random() * 24) * (0.85 + boost * 0.2), phase: Math.random() * 6.28, life: 1, decay: 0.016 + Math.random() * 0.012 });
+        if (Math.random() < 0.75) {
+          holes.push({ x: x + vx * 3, y: y + vy * 3, vx: vx * 1.15, vy: vy * 1.15, r: (8 + Math.random() * 12) * boost, ang: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.14, life: 1, decay: 0.02 + Math.random() * 0.014 });
         }
-        if (Math.random() < 0.35) {
-          sparks.push({ x, y, vx: vx * 1.6 + (Math.random() - 0.5) * 2.5, vy: vy * 1.6 - 1.2, r: 1.5 + Math.random() * 2, gold: Math.random() < 0.45, life: 1 });
+        if (Math.random() < 0.4) {
+          sparks.push({ x, y, vx: vx * 1.7 + (Math.random() - 0.5) * 1.6, vy: vy * 1.7 - 0.8, r: 1 + Math.random() * 1.4, gold: Math.random() < 0.45, life: 1 });
         }
       };
-      const drawFlameLayer = (scale, color) => {
+      const drawFlameLayer = (sc, color) => {
         ctx.fillStyle = color;
         ctx.beginPath();
         for (let i = 0; i < puffs.length; i++) {
           const p = puffs[i];
-          const r = p.r * Math.sin(p.life * Math.PI * 0.8) * scale;
-          if (r > 1) {
+          const r = p.r * Math.sin(p.life * Math.PI * 0.8) * sc;
+          if (r > 0.8) {
             ctx.moveTo(p.x + r, p.y);
             ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           }
@@ -2081,46 +2075,46 @@ inp.addEventListener('keydown', e => {
           ctx.clearRect(0, 0, W, H);
           const b = window.samFireBoost || 1;
           if (window.samFireBoost > 1) window.samFireBoost = Math.max(1, window.samFireBoost - 0.004);
-          if (puffs.length < 130) {
-            for (let i = 0; i < Math.round(8 * b); i++) spawn(b);
+          if (puffs.length < 220) {
+            for (let i = 0; i < Math.round(16 * b); i++) spawn(b);
           }
           for (let i = puffs.length - 1; i >= 0; i--) {
             const p = puffs[i];
-            p.x += p.vx + Math.sin(p.phase + time) * 2;
-            p.y += p.vy + Math.cos(p.phase + time) * 1;
+            p.x += p.vx + Math.sin(p.phase + time) * 1.1;
+            p.y += p.vy + Math.cos(p.phase + time) * 0.55;
             p.life -= p.decay;
             if (p.life <= 0) puffs.splice(i, 1);
           }
           ctx.globalCompositeOperation = 'source-over';
-          drawFlameLayer(1.06, '#047857');
-          drawFlameLayer(0.9, '#10b981');
-          drawFlameLayer(0.65, '#5eead4');
-          drawFlameLayer(0.38, '#ecfdf5');
+          drawFlameLayer(1.08, '#047857');
+          drawFlameLayer(0.92, '#10b981');
+          drawFlameLayer(0.68, '#5eead4');
+          drawFlameLayer(0.42, '#ecfdf5');
           ctx.globalCompositeOperation = 'destination-out';
           for (let i = holes.length - 1; i >= 0; i--) {
             const h = holes[i];
-            h.x += h.vx + Math.cos(h.ang + time) * 1.6;
-            h.y += h.vy + Math.sin(h.ang + time) * 1.6;
+            h.x += h.vx + Math.cos(h.ang + time) * 0.9;
+            h.y += h.vy + Math.sin(h.ang + time) * 0.9;
             h.ang += h.spin;
             h.life -= h.decay;
             if (h.life <= 0) { holes.splice(i, 1); continue; }
             const r = h.r * Math.sin(h.life * Math.PI);
-            if (r < 1) continue;
+            if (r < 0.8) continue;
             ctx.save();
             ctx.translate(h.x, h.y);
             ctx.rotate(h.ang);
             ctx.fillStyle = 'rgba(0,0,0,1)';
             ctx.beginPath();
-            ctx.ellipse(0, 0, r * 1.5, r * 0.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, r * 1.5, r * 0.55, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
           ctx.globalCompositeOperation = 'source-over';
           for (let i = sparks.length - 1; i >= 0; i--) {
             const sp = sparks[i];
-            sp.x += sp.vx + Math.sin(sp.life * 14) * 1;
+            sp.x += sp.vx + Math.sin(sp.life * 14) * 0.6;
             sp.y += sp.vy;
-            sp.life -= 0.022;
+            sp.life -= 0.02;
             if (sp.life <= 0) { sparks.splice(i, 1); continue; }
             ctx.fillStyle = sp.gold ? ('rgba(251, 191, 36, ' + sp.life + ')') : ('rgba(167, 243, 208, ' + sp.life + ')');
             ctx.beginPath();
