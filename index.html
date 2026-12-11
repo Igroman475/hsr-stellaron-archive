@@ -97,73 +97,62 @@ header,main,#term-box,footer{position:relative;z-index:2}
 @keyframes fxElio{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 
 /* Анимация живого пламени, жара и 15-секундного улёта Светлячка */
-@keyframes samHeatDistort {
-  0%, 100% { filter: url(#sam-heat-wave) brightness(1.08); }
-  50% { filter: url(#sam-heat-wave) brightness(1.22); }
+body.sam-heat-distortion {
+  filter: url(#sam-heat-wave);
 }
-.sam-heat-active #app {
-  animation: samHeatDistort 2.5s ease-in-out infinite;
-}
-@keyframes samFlameFlicker {
+@keyframes samFlameRise {
   0% {
-    box-shadow: inset 0 0 55px 15px rgba(16, 185, 129, 0.85),
-                inset 0 -35px 90px 25px rgba(45, 212, 191, 0.7),
-                inset 0 25px 70px 10px rgba(5, 150, 105, 0.6);
-    transform: scale(1);
+    transform: translateY(0) scaleY(1) scaleX(1);
+    opacity: 0.92;
   }
-  33% {
-    box-shadow: inset 0 0 85px 25px rgba(52, 211, 153, 0.95),
-                inset 0 -55px 130px 40px rgba(20, 184, 166, 0.85),
-                inset 0 35px 95px 18px rgba(16, 185, 129, 0.75);
-    transform: scale(1.008);
-  }
-  66% {
-    box-shadow: inset 0 0 65px 18px rgba(45, 212, 191, 0.9),
-                inset 0 -45px 110px 30px rgba(16, 185, 129, 0.8),
-                inset 0 20px 80px 12px rgba(52, 211, 153, 0.65);
-    transform: scale(0.996);
+  50% {
+    transform: translateY(-18px) scaleY(1.18) scaleX(1.03);
+    opacity: 1;
   }
   100% {
-    box-shadow: inset 0 0 55px 15px rgba(16, 185, 129, 0.85),
-                inset 0 -35px 90px 25px rgba(45, 212, 191, 0.7),
-                inset 0 25px 70px 10px rgba(5, 150, 105, 0.6);
-    transform: scale(1);
+    transform: translateY(0) scaleY(1) scaleX(1);
+    opacity: 0.92;
   }
 }
 .sam-fire-border {
   position: fixed;
-  inset: -10px;
+  inset: 0;
   pointer-events: none;
   z-index: 9998;
-  background:
-    radial-gradient(ellipse at bottom, rgba(16, 185, 129, 0.35) 0%, transparent 55%),
-    radial-gradient(ellipse at top, rgba(45, 212, 191, 0.25) 0%, transparent 50%),
-    radial-gradient(circle at left, rgba(52, 211, 153, 0.25) 0%, transparent 45%),
-    radial-gradient(circle at right, rgba(20, 184, 166, 0.25) 0%, transparent 45%);
-  filter: url(#sam-heat-wave);
-  animation: samFlameFlicker 0.85s ease-in-out infinite;
+  box-shadow: inset 0 0 60px 15px rgba(16, 185, 129, 0.8),
+              inset 0 -80px 120px 20px rgba(5, 150, 105, 0.85);
   transition: opacity 0.8s ease;
+  overflow: hidden;
+}
+.sam-fire-border svg {
+  position: absolute;
+  bottom: -20px;
+  left: -5%;
+  width: 110%;
+  height: 240px;
+  filter: url(#sam-fire-turbulence) drop-shadow(0 -10px 25px #10b981);
+  animation: samFlameRise 1.4s ease-in-out infinite;
 }
 @keyframes samFlyAway {
   0% {
     transform: perspective(1000px) rotate(0deg) scale(1);
     opacity: 1;
-    filter: url(#sam-heat-wave) brightness(1);
+    filter: brightness(1);
   }
   20% {
     transform: perspective(1000px) rotate(360deg) scale(0.85);
     opacity: 1;
-    filter: url(#sam-heat-wave) brightness(1.35) drop-shadow(0 0 25px #10b981);
+    filter: brightness(1.4) drop-shadow(0 0 25px #10b981);
   }
   65% {
     transform: perspective(1000px) rotate(1440deg) scale(0.35);
     opacity: 0.85;
-    filter: url(#sam-heat-wave) brightness(1.7) drop-shadow(0 0 35px #2dd4bf);
+    filter: brightness(1.8) drop-shadow(0 0 35px #2dd4bf);
   }
   100% {
     transform: perspective(1000px) rotate(2520deg) scale(0);
     opacity: 0;
-    filter: url(#sam-heat-wave) brightness(2.2) drop-shadow(0 0 45px #34d399);
+    filter: brightness(2.4) drop-shadow(0 0 50px #34d399);
   }
 }
 .sam-fly-away {
@@ -1759,15 +1748,15 @@ function show(k, btn) {
   const fireEl = document.getElementById('sam-fire-overlay');
   if (appEl) {
     appEl.classList.remove('sam-fly-away');
-    if (k === 'firefly' && window.fireflyCodeActive) {
+       if (k === 'firefly' && window.fireflyCodeActive) {
       appEl.style.visibility = 'hidden';
       if (fireEl) fireEl.style.opacity = '1';
+      document.body.classList.add('sam-heat-distortion');
     } else {
       appEl.style.visibility = 'visible';
       if (fireEl) fireEl.style.opacity = '0';
+      document.body.classList.remove('sam-heat-distortion');
     }
-  }
-}
 /* === 5. УЛЬТИМЕЙТ И НАВЫК ПЕРСОНАЖА === */
 let fxTimer = null;
 let ultTimer = null;
@@ -2054,7 +2043,7 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-      else if (cmd === 'ember-26710') {
+       else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
     window.fireflyCodeActive = true;
     log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Температура ядра критическая.';
@@ -2063,15 +2052,20 @@ inp.addEventListener('keydown', e => {
       const svg = document.createElementNS(svgNS, 'svg');
       svg.id = 'sam-heat-svg';
       svg.setAttribute('style', 'position:fixed;width:0;height:0;pointer-events:none;');
-      svg.innerHTML = `<defs><filter id="sam-heat-wave"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" seed="3" result="noise"><animate attributeName="baseFrequency" dur="3s" values="0.015 0.04;0.022 0.06;0.015 0.04" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`;
+      svg.innerHTML = `<defs>
+        <filter id="sam-heat-wave"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="2" seed="5" result="noise"><animate attributeName="baseFrequency" dur="2.2s" values="0.012 0.035;0.02 0.055;0.012 0.035" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="sam-fire-turbulence"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="3" seed="2"><animate attributeName="baseFrequency" dur="1.5s" values="0.02 0.08;0.03 0.12;0.02 0.08" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="45"/></filter>
+      </defs>`;
       document.body.appendChild(svg);
     }
     if (!document.getElementById('sam-fire-overlay')) {
       const fire = document.createElement('div');
       fire.id = 'sam-fire-overlay';
       fire.className = 'sam-fire-border';
+      fire.innerHTML = `<svg viewBox="0 0 1200 240" preserveAspectRatio="none"><defs><linearGradient id="samFireGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#059669" stop-opacity="0.95"/><stop offset="45%" stop-color="#10b981" stop-opacity="0.75"/><stop offset="80%" stop-color="#5eead4" stop-opacity="0.35"/><stop offset="100%" stop-color="#ccfbf1" stop-opacity="0"/></linearGradient></defs><path d="M0,240 L0,120 Q80,30 160,110 T320,90 T480,120 T640,70 T800,115 T960,80 T1120,110 L1200,90 L1200,240 Z" fill="url(#samFireGrad)"/></svg>`;
       document.body.appendChild(fire);
     }
+    document.body.classList.add('sam-heat-distortion');
     if (currentHero === 'firefly') {
       const app = document.getElementById('app');
       if (app) {
