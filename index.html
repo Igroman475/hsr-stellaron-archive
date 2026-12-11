@@ -2032,9 +2032,59 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-       else if (cmd === 'ember-26710') {
+      else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
+    window.fireflyCodeActive = true;
     log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован!';
+    if (!document.getElementById('sam-heat-svg')) {
+      const ns = 'http://w3.org' + '/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.id = 'sam-heat-svg';
+      svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none';
+      svg.innerHTML = '<defs>' +
+        '<filter id="sam-heat-wave">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" seed="5" result="n">' +
+        '<animate attributeName="baseFrequency" dur="2s" values="0.015 0.04;0.025 0.06;0.015 0.04" repeatCount="indefinite"/>' +
+        '</feTurbulence>' +
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter>' +
+        '<filter id="sam-fire-turbulence">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="3" seed="2">' +
+        '<animate attributeName="baseFrequency" dur="1.4s" values="0.02 0.08;0.032 0.12;0.02 0.08" repeatCount="indefinite"/>' +
+        '</feTurbulence>' +
+        '<feDisplacementMap in="SourceGraphic" scale="45"/>' +
+        '</filter>' +
+        '</defs>';
+      document.body.appendChild(svg);
+    }
+    if (!document.getElementById('sam-fire-overlay')) {
+      const fire = document.createElement('div');
+      fire.id = 'sam-fire-overlay';
+      fire.className = 'sam-fire-border';
+      fire.innerHTML = '<svg viewBox="0 0 1200 240" preserveAspectRatio="none">' +
+        '<defs><linearGradient id="samFireGrad" x1="0" y1="1" x2="0" y2="0">' +
+        '<stop offset="0%" stop-color="#059669" stop-opacity="0.95"/>' +
+        '<stop offset="45%" stop-color="#10b981" stop-opacity="0.75"/>' +
+        '<stop offset="80%" stop-color="#5eead4" stop-opacity="0.35"/>' +
+        '<stop offset="100%" stop-color="#ccfbf1" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        '<path d="M0,240 L0,120 Q80,30 160,110 T320,90 T480,120 T640,70 T800,115 T960,80 T1120,110 L1200,90 L1200,240 Z" fill="url(#samFireGrad)"/>' +
+        '</svg>';
+      document.body.appendChild(fire);
+    }
+    document.body.classList.add('sam-heat-distortion');
+    if (currentHero === 'firefly') {
+      const app = document.getElementById('app');
+      if (app) {
+        app.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        app.classList.remove('sam-fly-away');
+        void app.offsetWidth;
+        app.classList.add('sam-fly-away');
+        setTimeout(() => {
+          if (currentHero === 'firefly' && window.fireflyCodeActive) app.style.visibility = 'hidden';
+        }, 15000);
+      }
+    }
   }
   // 5. КОД СЕРЕБРЯНОГО ВОЛКА (спрятан в SYS.ID углу карточки Волка)
   else if (cmd === 'zero-999') {
