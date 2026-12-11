@@ -2060,7 +2060,7 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => { document.body.style.filter = ''; document.body.style.transform = ''; }, 4500);
   }
   // 3. КОД БЛЭЙДА (спрятан в портрете Блэйда/Мортенакса)
-   else if (cmd === 'forge-06') {
+   else if (cmd === 'forge-05') {
     unlockAch('code_blade');
     const activeTab = document.querySelector('.tab.active, button.active');
     const isBlade = activeTab && (activeTab.textContent.toLowerCase().includes('блэйд') || (activeTab.getAttribute('onclick') || '').includes('blade'));
