@@ -96,59 +96,61 @@ header,main,#term-box,footer{position:relative;z-index:2}
 .tr-elio{animation:fxElio .65s ease;background:radial-gradient(circle,rgba(234,179,8,.6) 0%,#000 85%)}
 @keyframes fxElio{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 
-/* Эффект раскола, трещин, синхронного цвета и марева жара Блэйда (forge-05) */
+/* Эффект раскола, острых трещин, синхронного цвета и марева жара Блэйда (forge-05) */
 body.blade-heat-active > *:not(#blade-crack-overlay):not(#sam-fire-overlay):not(canvas):not(svg):not(script),
 body.blade-heat-active canvas:not(#blade-crack-overlay):not(#sam-fire-overlay) {
   filter: url(#sam-heat-wave);
 }
 body.blade-shattered header,
 body.blade-shattered footer,
-body.blade-shattered .nav-btn,
-body.blade-shattered .tab-btn,
-body.blade-shattered .card,
-body.blade-shattered .hero-img,
+body.blade-shattered button,
 body.blade-shattered img,
 body.blade-shattered p,
-body.blade-shattered .hd,
-body.blade-shattered .term-box,
-body.blade-shattered #term-in,
-body.blade-shattered .modal,
-body.blade-shattered #ach-modal {
-  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1.2s ease;
+body.blade-shattered h1,
+body.blade-shattered h2,
+body.blade-shattered h3,
+body.blade-shattered input,
+body.blade-shattered textarea,
+body.blade-shattered #app > div {
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1s ease;
 }
 body.blade-shattered header {
-  clip-path: polygon(0 0, 48% 0, 50% 14%, 52% 0, 100% 0, 100% 92%, 72% 100%, 28% 88%, 0 100%);
-  transform: translateY(3px) rotate(-0.4deg);
+  clip-path: polygon(0 0, 44% 0, 47% 18%, 51% 0, 100% 0, 100% 88%, 74% 100%, 69% 84%, 25% 100%, 0 90%);
+  transform: translateY(5px) rotate(-0.8deg);
 }
-body.blade-shattered .nav-btn:nth-child(odd),
-body.blade-shattered .tab-btn:nth-child(odd) {
-  transform: translate(-4px, 5px) rotate(-2.2deg);
-  clip-path: polygon(4% 0, 100% 6%, 96% 100%, 0 92%);
+body.blade-shattered button:nth-child(odd) {
+  transform: translate(-7px, 8px) rotate(-3.5deg);
+  clip-path: polygon(5% 0, 100% 8%, 94% 100%, 0 90%);
 }
-body.blade-shattered .nav-btn:nth-child(even),
-body.blade-shattered .tab-btn:nth-child(even) {
-  transform: translate(5px, -4px) rotate(2.4deg);
-  clip-path: polygon(0 5%, 97% 0, 100% 95%, 3% 100%);
+body.blade-shattered button:nth-child(even) {
+  transform: translate(8px, -6px) rotate(3.8deg);
+  clip-path: polygon(0 6%, 96% 0, 100% 94%, 4% 100%);
 }
-body.blade-shattered .hero-img,
 body.blade-shattered img {
-  clip-path: polygon(0 3%, 46% 0, 51% 9%, 56% 0, 100% 2%, 97% 52%, 100% 98%, 52% 93%, 47% 100%, 2% 96%);
-  transform: rotate(-1.4deg) scale(1.02);
+  clip-path: polygon(0 4%, 42% 0, 48% 12%, 55% 0, 100% 3%, 95% 48%, 100% 97%, 54% 90%, 46% 100%, 3% 95%);
+  transform: translate(-5px, 6px) rotate(-2.4deg) scale(1.03);
 }
 body.blade-shattered p:nth-child(odd) {
-  transform: translateX(-7px) rotate(-0.6deg);
+  clip-path: polygon(0 0, 99% 4%, 100% 96%, 1% 100%);
+  transform: translate(-12px, 3px) rotate(-1.1deg);
 }
 body.blade-shattered p:nth-child(even) {
-  transform: translateX(8px) rotate(0.6deg);
+  clip-path: polygon(1% 3%, 100% 0, 98% 100%, 0 95%);
+  transform: translate(14px, -3px) rotate(1.1deg);
 }
-body.blade-shattered .card {
-  clip-path: polygon(1% 0, 49% 3%, 52% 0, 99% 2%, 100% 48%, 97% 52%, 100% 99%, 50% 96%, 0 100%, 2% 51%);
-  transform: rotate(0.5deg);
+body.blade-shattered #app > div:nth-child(odd) {
+  clip-path: polygon(0 1%, 52% 0, 55% 3%, 100% 0, 99% 98%, 48% 100%, 44% 96%, 0 100%);
+  transform: translateX(-8px) rotate(-0.8deg);
+}
+body.blade-shattered #app > div:nth-child(even) {
+  clip-path: polygon(1% 0, 100% 2%, 98% 52%, 100% 100%, 50% 97%, 0 100%, 2% 48%);
+  transform: translateX(8px) rotate(0.8deg);
 }
 body.blade-shattered footer,
-body.blade-shattered .term-box {
-  clip-path: polygon(0 4%, 35% 0, 38% 10%, 68% 2%, 100% 6%, 98% 100%, 2% 96%);
-  transform: translateY(4px) rotate(0.4deg);
+body.blade-shattered input,
+body.blade-shattered textarea {
+  clip-path: polygon(0 5%, 34% 0, 38% 14%, 67% 2%, 100% 7%, 97% 100%, 3% 95%);
+  transform: translateY(6px) rotate(0.9deg);
 }
 #blade-crack-overlay {
   position: fixed;
@@ -2074,7 +2076,7 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => { document.body.style.filter = ''; document.body.style.transform = ''; }, 4500);
   }
   // 3. КОД БЛЭЙДА (спрятан в портрете Блэйда/Мортенакса)
-     else if (cmd === 'forge-05') {
+    else if (cmd === 'forge-05') {
     unlockAch('code_blade');
     const activeTab = document.querySelector('.tab.active, button.active');
     const isBlade = activeTab && (activeTab.textContent.toLowerCase().includes('блэйд') || (activeTab.getAttribute('onclick') || '').includes('blade'));
@@ -2107,7 +2109,7 @@ inp.addEventListener('keydown', e => {
       const cur = document.querySelector('.tab.active, button.active');
       const stillBlade = cur && (cur.textContent.toLowerCase().includes('блэйд') || (cur.getAttribute('onclick') || '').includes('blade'));
       if (stillBlade && window.bladeCodeActive) document.body.classList.add('blade-shattered');
-    }, 4500);
+    }, 4000);
     if (!window.bladeCrackSystem) {
       const cvs = document.createElement('canvas');
       cvs.id = 'blade-crack-overlay';
@@ -2123,14 +2125,16 @@ inp.addEventListener('keydown', e => {
       const branches = [];
       const sparks = [];
       const spawnCrackOrigin = (ox, oy) => {
-        const rays = 5 + Math.floor(Math.random() * 4);
+        const rays = 4 + Math.floor(Math.random() * 3);
         for (let i = 0; i < rays; i++) {
-          const ang = (Math.PI * 2 / rays) * i + (Math.random() - 0.5) * 0.5;
+          const ang = (Math.PI * 2 / rays) * i + (Math.random() - 0.5) * 0.45;
           branches.push({
             x: ox, y: oy, ang,
-            speed: 2.2 + Math.random() * 1.8,
-            life: 240 + Math.floor(Math.random() * 200),
-            width: 2.2 + Math.random() * 1.4,
+            speed: 3.2 + Math.random() * 2.2,
+            stepDist: 0,
+            nextJag: 28 + Math.random() * 45,
+            life: 95 + Math.floor(Math.random() * 85),
+            width: 2.4 + Math.random() * 1.4,
             gen: 0
           });
         }
@@ -2141,8 +2145,8 @@ inp.addEventListener('keydown', e => {
           ctx.clearRect(0, 0, W, H);
           const acc = (getComputedStyle(document.documentElement).getPropertyValue('--accent') || '').trim().toLowerCase();
           const isGreen = acc.includes('10b981') || acc.includes('34d399') || acc.includes('059669') || acc.includes('16, 185') || acc.includes('52, 211');
-          const mainCol = isGreen ? 'rgba(16, 185, 129, 0.88)' : 'rgba(239, 68, 68, 0.88)';
-          const coreCol = isGreen ? 'rgba(209, 250, 229, 0.95)' : 'rgba(254, 202, 202, 0.95)';
+          const mainCol = isGreen ? 'rgba(16, 185, 129, 0.92)' : 'rgba(239, 68, 68, 0.92)';
+          const coreCol = isGreen ? 'rgba(236, 253, 245, 0.98)' : 'rgba(254, 226, 226, 0.98)';
           const sparkCol = isGreen ? 'rgba(52, 211, 153, ' : 'rgba(248, 113, 113, ';
           for (let i = branches.length - 1; i >= 0; i--) {
             const b = branches[i];
@@ -2151,24 +2155,41 @@ inp.addEventListener('keydown', e => {
             segments.push({ x1: b.x, y1: b.y, x2: nx, y2: ny, w: b.width });
             b.x = nx;
             b.y = ny;
-            b.ang += (Math.random() - 0.5) * 0.26;
+            b.stepDist += b.speed;
             b.life--;
-            if (Math.random() < 0.05 && b.gen < 3 && branches.length < 260) {
-              branches.push({
-                x: b.x, y: b.y,
-                ang: b.ang + (Math.random() > 0.5 ? 0.65 : -0.65),
-                speed: b.speed * 0.92,
-                life: Math.floor(b.life * 0.72),
-                width: Math.max(0.8, b.width * 0.65),
-                gen: b.gen + 1
-              });
+            if (b.stepDist >= b.nextJag) {
+              b.stepDist = 0;
+              b.nextJag = 25 + Math.random() * 50;
+              b.ang += (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.42);
+              if (b.gen < 2 && branches.length < 75 && Math.random() < 0.55) {
+                branches.push({
+                  x: b.x, y: b.y,
+                  ang: b.ang + (Math.random() > 0.5 ? 0.75 : -0.75),
+                  speed: b.speed * 0.85,
+                  stepDist: 0,
+                  nextJag: 20 + Math.random() * 35,
+                  life: Math.floor(b.life * 0.65),
+                  width: Math.max(1, b.width * 0.65),
+                  gen: b.gen + 1
+                });
+              }
             }
             if (b.life <= 0 || b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) {
               branches.splice(i, 1);
             }
           }
           if (segments.length > 0) {
-            ctx.lineCap = 'round';
+            ctx.lineCap = 'butt';
+            ctx.lineJoin = 'miter';
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+            for (let i = 0; i < segments.length; i++) {
+              const s = segments[i];
+              ctx.lineWidth = s.w + 2.2;
+              ctx.beginPath();
+              ctx.moveTo(s.x1 + 2, s.y1 + 2);
+              ctx.lineTo(s.x2 + 2, s.y2 + 2);
+              ctx.stroke();
+            }
             ctx.strokeStyle = mainCol;
             for (let i = 0; i < segments.length; i++) {
               const s = segments[i];
@@ -2181,14 +2202,14 @@ inp.addEventListener('keydown', e => {
             ctx.strokeStyle = coreCol;
             for (let i = 0; i < segments.length; i++) {
               const s = segments[i];
-              ctx.lineWidth = Math.max(0.6, s.w * 0.32);
+              ctx.lineWidth = Math.max(0.7, s.w * 0.35);
               ctx.beginPath();
               ctx.moveTo(s.x1, s.y1);
               ctx.lineTo(s.x2, s.y2);
               ctx.stroke();
             }
           }
-          if (Math.random() < 0.65 && sparks.length < 110) {
+          if (Math.random() < 0.6 && sparks.length < 90) {
             const side = Math.floor(Math.random() * 4);
             let sx, sy, vx, vy;
             if (side === 0) { sx = Math.random() * W; sy = H; vx = (Math.random() - 0.5) * 1.5; vy = -(1.5 + Math.random() * 2.5); }
@@ -2216,14 +2237,14 @@ inp.addEventListener('keydown', e => {
     }
     const W = window.innerWidth, H = window.innerHeight;
     const zones = [
-      [W * 0.15, H * 0.18], [W * 0.85, H * 0.22],
-      [W * 0.5, H * 0.45],  [W * 0.2, H * 0.8],
-      [W * 0.82, H * 0.78], [W * 0.48, H * 0.12]
+      [W * 0.14, H * 0.16], [W * 0.86, H * 0.2],
+      [W * 0.5, H * 0.48],  [W * 0.18, H * 0.82],
+      [W * 0.84, H * 0.78]
     ];
     zones.forEach((z, idx) => {
       setTimeout(() => {
-        window.bladeCrackSystem.spawn(z[0] + (Math.random() - 0.5) * 90, z[1] + (Math.random() - 0.5) * 90);
-      }, idx * 550);
+        window.bladeCrackSystem.spawn(z[0] + (Math.random() - 0.5) * 80, z[1] + (Math.random() - 0.5) * 80);
+      }, idx * 650);
     });
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
