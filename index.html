@@ -2054,10 +2054,18 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-     else if (cmd === 'ember-26710') {
+      else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
     window.fireflyCodeActive = true;
-    log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Объект покинул зону видимости.';
+    log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован! Температура ядра критическая.';
+    if (!document.getElementById('sam-heat-svg')) {
+      const svgNS = 'http://w3.org' + '/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.id = 'sam-heat-svg';
+      svg.setAttribute('style', 'position:fixed;width:0;height:0;pointer-events:none;');
+      svg.innerHTML = `<defs><filter id="sam-heat-wave"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" seed="3" result="noise"><animate attributeName="baseFrequency" dur="3s" values="0.015 0.04;0.022 0.06;0.015 0.04" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`;
+      document.body.appendChild(svg);
+    }
     if (!document.getElementById('sam-fire-overlay')) {
       const fire = document.createElement('div');
       fire.id = 'sam-fire-overlay';
@@ -2067,12 +2075,13 @@ inp.addEventListener('keydown', e => {
     if (currentHero === 'firefly') {
       const app = document.getElementById('app');
       if (app) {
+        app.scrollIntoView({ behavior: 'smooth', block: 'center' });
         app.classList.remove('sam-fly-away');
         void app.offsetWidth;
         app.classList.add('sam-fly-away');
         setTimeout(() => {
           if (currentHero === 'firefly' && window.fireflyCodeActive) app.style.visibility = 'hidden';
-        }, 3400);
+        }, 15000);
       }
     }
   }
