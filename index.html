@@ -96,7 +96,7 @@ header,main,#term-box,footer{position:relative;z-index:2}
 .tr-elio{animation:fxElio .65s ease;background:radial-gradient(circle,rgba(234,179,8,.6) 0%,#000 85%)}
 @keyframes fxElio{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 
-/* Послойный раскол интерфейса и трещины внутри слоёв Блэйда (forge-05) */
+/* Послойный раскол строго по линии трещины Блэйда (forge-05) */
 body.blade-heat-active > *:not(canvas):not(svg):not(script),
 body.blade-heat-active canvas {
   filter: url(#sam-heat-wave);
@@ -118,26 +118,9 @@ body.blade-heat-active canvas {
   z-index: 2147483645;
   transition: opacity 0.6s ease;
 }
-.blade-shard-wrap {
-  position: relative !important;
-  overflow: visible !important;
+.blade-cracked-box {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.8s ease;
 }
-.blade-shard-a {
-  clip-path: polygon(0 0, 56% 0, 44% 52%, 53% 100%, 0 100%) !important;
-  transform: translate(-6px, -4px) rotate(-0.7deg) !important;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-.blade-shard-b {
-  position: absolute !important;
-  inset: 0 !important;
-  margin: 0 !important;
-  pointer-events: none !important;
-  clip-path: polygon(57.5% 0, 100% 0, 100% 100%, 54.5% 100%, 45.5% 52%) !important;
-  transform: translate(7px, 5px) rotate(0.8deg) !important;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  z-index: 10 !important;
-}
-
 
 /* Аниме-огонь по 4 сторонам, быстрое марево жара и 15-секундный улёт Светлячка */
 body.sam-heat-distortion > *:not(#sam-fire-overlay):not(canvas):not(svg):not(script),
@@ -1762,7 +1745,7 @@ function show(k, btn) {
       document.body.classList.remove('sam-heat-distortion');
     }
   }
-   const sparksEl = document.getElementById('blade-sparks-overlay');
+  const sparksEl = document.getElementById('blade-sparks-overlay');
   if (k === 'blade' && window.bladeCodeActive) {
     document.body.classList.add('blade-heat-active');
     if (sparksEl) sparksEl.style.opacity = '1';
@@ -1776,8 +1759,10 @@ function show(k, btn) {
     document.body.classList.remove('blade-heat-active');
     if (sparksEl) sparksEl.style.opacity = '0';
     document.querySelectorAll('.blade-layer-cracks').forEach(c => c.style.opacity = '0');
-    document.querySelectorAll('.blade-shard-b').forEach(el => el.remove());
-    document.querySelectorAll('.blade-shard-a').forEach(el => el.classList.remove('blade-shard-a'));
+    document.querySelectorAll('.blade-cracked-box').forEach(el => {
+      el.style.clipPath = '';
+      el.style.transform = '';
+    });
   }
 }
 
@@ -2094,62 +2079,62 @@ inp.addEventListener('keydown', e => {
       spCvs.width = window.innerWidth;
       spCvs.height = window.innerHeight;
       window.addEventListener('resize', () => { spCvs.width = window.innerWidth; spCvs.height = window.innerHeight; });
-      const buildCrackData = (w, h, seedsCount) => {
-        const segs = [], branches = [];
-        for (let s = 0; s < seedsCount; s++) {
-          const ox = w * (0.15 + Math.random() * 0.7), oy = h * (0.15 + Math.random() * 0.7);
-          const rays = 3 + Math.floor(Math.random() * 3);
-          for (let i = 0; i < rays; i++) {
-            branches.push({ x: ox, y: oy, ang: (Math.PI * 2 / rays) * i + (Math.random() - 0.5) * 0.5, step: 0, jag: 18 + Math.random() * 28, life: 35 + Math.floor(Math.random() * 45), w: 1.8 + Math.random() * 1.2, gen: 0 });
-          }
+      const buildExactSplit = (w, h) => {
+        const pts = [];
+        const steps = 6;
+        let curX = w * (0.35 + Math.random() * 0.3);
+        pts.push({ x: curX, y: 0 });
+        for (let i = 1; i < steps; i++) {
+          curX = Math.max(w * 0.15, Math.min(w * 0.85, curX + (Math.random() - 0.5) * w * 0.22));
+          pts.push({ x: curX, y: (h / steps) * i });
         }
-        while (branches.length > 0 && segs.length < 320) {
-          for (let i = branches.length - 1; i >= 0; i--) {
-            const b = branches[i], spd = 4;
-            const nx = b.x + Math.cos(b.ang) * spd, ny = b.y + Math.sin(b.ang) * spd;
-            segs.push({ x1: b.x, y1: b.y, x2: nx, y2: ny, w: b.w });
-            b.x = nx; b.y = ny; b.step += spd; b.life--;
-            if (b.step >= b.jag) {
-              b.step = 0; b.jag = 16 + Math.random() * 26;
-              b.ang += (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45);
-              if (b.gen < 2 && branches.length < 25 && Math.random() < 0.5) {
-                branches.push({ x: b.x, y: b.y, ang: b.ang + (Math.random() > 0.5 ? 0.75 : -0.75), step: 0, jag: 15 + Math.random() * 20, life: Math.floor(b.life * 0.6), w: Math.max(0.8, b.w * 0.65), gen: b.gen + 1 });
-              }
+        curX = Math.max(w * 0.15, Math.min(w * 0.85, curX + (Math.random() - 0.5) * w * 0.22));
+        pts.push({ x: curX, y: h });
+        const segs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i], p2 = pts[i + 1];
+          const sub = 8;
+          for (let j = 0; j < sub; j++) {
+            const t1 = j / sub, t2 = (j + 1) / sub;
+            segs.push({
+              x1: p1.x + (p2.x - p1.x) * t1, y1: p1.y + (p2.y - p1.y) * t1,
+              x2: p1.x + (p2.x - p1.x) * t2, y2: p1.y + (p2.y - p1.y) * t2,
+              w: 2.6
+            });
+          }
+          if (Math.random() < 0.7) {
+            let bx = p2.x, by = p2.y, ang = (Math.random() > 0.5 ? 0.5 : -0.5) + Math.PI / 2;
+            for (let k = 0; k < 10; k++) {
+              const nx = bx + Math.cos(ang) * 9, ny = by + Math.sin(ang) * 9;
+              if (nx < 0 || nx > w || ny < 0 || ny > h) break;
+              segs.push({ x1: bx, y1: by, x2: nx, y2: ny, w: 1.3 });
+              bx = nx; by = ny; ang += (Math.random() - 0.5) * 0.4;
             }
-            if (b.life <= 0 || b.x < 0 || b.x > w || b.y < 0 || b.y > h) branches.splice(i, 1);
           }
         }
-        return segs;
+        const poly = ['0% 0%'];
+        pts.forEach(p => poly.push(((p.x / w) * 100).toFixed(1) + '% ' + ((p.y / h) * 100).toFixed(1) + '%'));
+        poly.push('0% 100%');
+        return { segs, clip: 'polygon(' + poly.join(', ') + ')' };
       };
-      const splitIntoShards = (el) => {
-        if (!window.bladeCodeActive || el.classList.contains('blade-shard-a')) return;
-        const parent = el.parentElement;
-        if (!parent) return;
-        const wrap = document.createElement('div');
-        wrap.className = 'blade-shard-wrap';
-        parent.insertBefore(wrap, el);
-        wrap.appendChild(el);
-        const clone = el.cloneNode(true);
-        clone.classList.add('blade-shard-b');
-        clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-        el.classList.add('blade-shard-a');
-        wrap.appendChild(clone);
-      };
-      const fractureElement = (el, doSplit, delayMs) => {
-        if (!el || el.offsetWidth < 40 || el.offsetHeight < 25) return;
-        if (el.dataset.bladeFractured === '1') {
-          if (doSplit && !el.classList.contains('blade-shard-a')) setTimeout(() => splitIntoShards(el), delayMs);
-          return;
-        }
+      const fractureElement = (el, delayMs) => {
+        if (!el || el.offsetWidth < 40 || el.offsetHeight < 25 || el.dataset.bladeFractured === '1') return;
         el.dataset.bladeFractured = '1';
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        el.classList.add('blade-cracked-box');
         const c = document.createElement('canvas');
         c.className = 'blade-layer-cracks';
         c.width = el.offsetWidth; c.height = el.offsetHeight;
         el.appendChild(c);
-        const segs = buildCrackData(c.width, c.height, el.offsetWidth > 500 ? 3 : 2);
-        layerCanvases.push({ cvs: c, ctx: c.getContext('2d'), segs, progress: 0 });
-        if (doSplit) setTimeout(() => splitIntoShards(el), delayMs);
+        const split = buildExactSplit(c.width, c.height);
+        el.dataset.bladeClip = split.clip;
+        layerCanvases.push({ cvs: c, ctx: c.getContext('2d'), segs: split.segs, progress: 0 });
+        setTimeout(() => {
+          if (window.bladeCodeActive && el.style.clipPath !== undefined) {
+            el.style.clipPath = el.dataset.bladeClip;
+            el.style.transform = 'translate(-5px, 3px) rotate(-0.6deg)';
+          }
+        }, delayMs);
       };
       const applyAllLayers = () => {
         const cur = document.querySelector('.tab.active, button.active');
@@ -2157,17 +2142,22 @@ inp.addEventListener('keydown', e => {
         if (!stillBlade || !window.bladeCodeActive) return;
         const targets = [
           document.querySelector('header'), document.querySelector('footer'), document.querySelector('.term-box'),
-          ...document.querySelectorAll('#app > div, .card, .hero-img, .lore-box, .comments-box, [id*="comment"], [class*="comment"]')
+          ...document.querySelectorAll('#app > div, .card, .hero-img, .lore-box, [id*="comment"], [class*="comment"]')
         ].filter(Boolean);
         targets.forEach((el, idx) => {
-          if (!el.closest('.blade-shard-wrap') && el.id !== 'app') fractureElement(el, true, 1200 + idx * 350);
-        });
-        document.querySelectorAll('.modal, #ach-modal, #profile-modal, [id*="modal"]').forEach(m => {
-          if (m.offsetParent !== null || getComputedStyle(m).display !== 'none') fractureElement(m.firstElementChild || m, true, 600);
+          if (el.id !== 'app') fractureElement(el, 900 + idx * 250);
         });
       };
-      new MutationObserver(() => { if (window.bladeCodeActive) setTimeout(applyAllLayers, 120); })
-        .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+      document.addEventListener('click', () => {
+        if (!window.bladeCodeActive) return;
+        setTimeout(() => {
+          document.querySelectorAll('.modal, #ach-modal, #profile-modal, [id*="modal"]').forEach(m => {
+            if (m.offsetParent !== null || getComputedStyle(m).display !== 'none') {
+              fractureElement(m.firstElementChild || m, 600);
+            }
+          });
+        }, 120);
+      });
       const tickBlade = () => {
         const acc = (getComputedStyle(document.documentElement).getPropertyValue('--accent') || '').trim().toLowerCase();
         const isGreen = acc.includes('10b981') || acc.includes('34d399') || acc.includes('059669') || acc.includes('16, 185') || acc.includes('52, 211');
@@ -2178,11 +2168,11 @@ inp.addEventListener('keydown', e => {
           const item = layerCanvases[k];
           if (!document.body.contains(item.cvs)) { layerCanvases.splice(k, 1); continue; }
           if (item.cvs.style.opacity === '0') continue;
-          if (item.progress < item.segs.length) item.progress = Math.min(item.segs.length, item.progress + 3);
+          if (item.progress < item.segs.length) item.progress = Math.min(item.segs.length, item.progress + 1.5);
           const ctx = item.ctx;
           ctx.clearRect(0, 0, item.cvs.width, item.cvs.height);
-          ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-          for (let i = 0; i < item.progress; i++) { const s = item.segs[i]; ctx.lineWidth = s.w + 2; ctx.beginPath(); ctx.moveTo(s.x1 + 1.5, s.y1 + 1.5); ctx.lineTo(s.x2 + 1.5, s.y2 + 1.5); ctx.stroke(); }
+          ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+          for (let i = 0; i < item.progress; i++) { const s = item.segs[i]; ctx.lineWidth = s.w + 2.2; ctx.beginPath(); ctx.moveTo(s.x1 + 1.5, s.y1 + 1.5); ctx.lineTo(s.x2 + 1.5, s.y2 + 1.5); ctx.stroke(); }
           ctx.strokeStyle = mainCol;
           for (let i = 0; i < item.progress; i++) { const s = item.segs[i]; ctx.lineWidth = s.w; ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); }
           ctx.strokeStyle = coreCol;
@@ -2191,7 +2181,7 @@ inp.addEventListener('keydown', e => {
         if (spCvs.style.opacity !== '0') {
           const W = spCvs.width, H = spCvs.height;
           spCtx.clearRect(0, 0, W, H);
-          if (Math.random() < 0.6 && sparks.length < 85) {
+          if (Math.random() < 0.55 && sparks.length < 75) {
             const side = Math.floor(Math.random() * 4);
             let sx, sy, vx, vy;
             if (side === 0) { sx = Math.random() * W; sy = H; vx = (Math.random() - 0.5) * 1.5; vy = -(1.5 + Math.random() * 2.5); }
@@ -2210,7 +2200,7 @@ inp.addEventListener('keydown', e => {
         requestAnimationFrame(tickBlade);
       };
       tickBlade();
-      window.bladeLayerSystem = { applyAll: applyAllLayers, fracture: fractureElement };
+      window.bladeLayerSystem = { applyAll: applyAllLayers };
     }
     window.bladeLayerSystem.applyAll();
   }
