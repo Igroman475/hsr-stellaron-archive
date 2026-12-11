@@ -2009,7 +2009,7 @@ inp.addEventListener('keydown', e => {
     setTimeout(() => document.body.classList.remove('shake'), 1500);
   }
   // 4. КОД СВЕТЛЯЧКА (спрятан в шкале опасности Светлячка)
-       else if (cmd === 'ember-26710') {
+  else if (cmd === 'ember-26710') {
     unlockAch('code_firefly');
     window.fireflyCodeActive = true;
     log.innerHTML = '> [КОД ПРИНЯТ] Протокол «Полное сгорание» активирован!';
@@ -2024,36 +2024,63 @@ inp.addEventListener('keydown', e => {
       const svg = document.createElementNS(ns, 'svg');
       svg.id = 'sam-heat-svg';
       svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none';
-      svg.innerHTML = '<defs>' +
-        '<filter id="sam-heat-wave">' +
-        '<feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" seed="5" result="n">' +
-        '<animate attributeName="baseFrequency" dur="2s" values="0.015 0.04;0.025 0.06;0.015 0.04" repeatCount="indefinite"/>' +
+      svg.innerHTML = '<defs><filter id="sam-heat-wave">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.014 0.04" numOctaves="2" seed="5" result="n">' +
+        '<animate attributeName="baseFrequency" dur="2s" values="0.014 0.04;0.024 0.065;0.014 0.04" repeatCount="indefinite"/>' +
         '</feTurbulence>' +
-        '<feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/>' +
-        '</filter>' +
-        '<filter id="sam-fire-turbulence">' +
-        '<feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="3" seed="2">' +
-        '<animate attributeName="baseFrequency" dur="1.4s" values="0.02 0.08;0.032 0.12;0.02 0.08" repeatCount="indefinite"/>' +
-        '</feTurbulence>' +
-        '<feDisplacementMap in="SourceGraphic" scale="45"/>' +
-        '</filter>' +
-        '</defs>';
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter></defs>';
       document.body.appendChild(svg);
     }
     if (!document.getElementById('sam-fire-overlay')) {
-      const fire = document.createElement('div');
-      fire.id = 'sam-fire-overlay';
-      fire.className = 'sam-fire-border';
-      fire.innerHTML = '<svg viewBox="0 0 1200 240" preserveAspectRatio="none">' +
-        '<defs><linearGradient id="samFireGrad" x1="0" y1="1" x2="0" y2="0">' +
-        '<stop offset="0%" stop-color="#059669" stop-opacity="0.95"/>' +
-        '<stop offset="45%" stop-color="#10b981" stop-opacity="0.75"/>' +
-        '<stop offset="80%" stop-color="#5eead4" stop-opacity="0.35"/>' +
-        '<stop offset="100%" stop-color="#ccfbf1" stop-opacity="0"/>' +
-        '</linearGradient></defs>' +
-        '<path d="M0,240 L0,120 Q80,30 160,110 T320,90 T480,120 T640,70 T800,115 T960,80 T1120,110 L1200,90 L1200,240 Z" fill="url(#samFireGrad)"/>' +
-        '</svg>';
-      document.body.appendChild(fire);
+      const cvs = document.createElement('canvas');
+      cvs.id = 'sam-fire-overlay';
+      document.body.appendChild(cvs);
+      const ctx = cvs.getContext('2d');
+      const resizeCvs = () => { cvs.width = window.innerWidth; cvs.height = window.innerHeight; };
+      resizeCvs();
+      window.addEventListener('resize', resizeCvs);
+      const flames = [];
+      const spawnFlame = () => {
+        const edge = Math.floor(Math.random() * 4);
+        const W = cvs.width, H = cvs.height;
+        let x, y, vx, vy;
+        if (edge === 0) { x = Math.random() * W; y = H + 10; vx = (Math.random() - 0.5) * 1.5; vy = -(3.5 + Math.random() * 4.5); }
+        else if (edge === 1) { x = Math.random() * W; y = -10; vx = (Math.random() - 0.5) * 1.5; vy = 2.5 + Math.random() * 3.5; }
+        else if (edge === 2) { x = -10; y = Math.random() * H; vx = 2.5 + Math.random() * 3.5; vy = -(1.5 + Math.random() * 2.5); }
+        else { x = W + 10; y = Math.random() * H; vx = -(2.5 + Math.random() * 3.5); vy = -(1.5 + Math.random() * 2.5); }
+        flames.push({ x, y, vx, vy, r: 24 + Math.random() * 28, life: 1, decay: 0.016 + Math.random() * 0.015 });
+      };
+      const renderFire = () => {
+        if (cvs.style.opacity !== '0') {
+          ctx.clearRect(0, 0, cvs.width, cvs.height);
+          for (let i = 0; i < 14; i++) spawnFlame();
+          for (let i = flames.length - 1; i >= 0; i--) {
+            const p = flames[i];
+            p.x += p.vx + Math.sin(p.life * 10) * 0.8;
+            p.y += p.vy;
+            p.life -= p.decay;
+            const curR = p.r * p.life;
+            if (p.life <= 0 || curR < 1) { flames.splice(i, 1); continue; }
+            const g = ctx.createRadialGradient(p.x, p.y, curR * 0.1, p.x, p.y, curR);
+            if (p.life > 0.65) {
+              g.addColorStop(0, 'rgba(236, 253, 245, 0.95)');
+              g.addColorStop(0.45, 'rgba(52, 211, 153, 0.85)');
+              g.addColorStop(1, 'rgba(5, 150, 105, 0)');
+            } else {
+              g.addColorStop(0, 'rgba(45, 212, 191, 0.8)');
+              g.addColorStop(0.55, 'rgba(16, 185, 129, 0.5)');
+              g.addColorStop(1, 'rgba(4, 120, 87, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, curR * 0.65, curR * 1.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(renderFire);
+      };
+      renderFire();
     }
     document.body.classList.add('sam-heat-distortion');
     const app = document.getElementById('app');
